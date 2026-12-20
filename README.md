@@ -1,6 +1,6 @@
 # Three Letters I · Relations before numbers
 
-Reference code for the Aperio Labs paper of the same name.
+Reference code for the Aperio Labs paper of the same name: <https://aperiolabs.ai/wp-content/uploads/2026/12/three-letters-i.html>
 
 By Aperio Labs, with AI collaborators Astra · Fable · Sol · Opus · Gemini Carbon
 
