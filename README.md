@@ -12,7 +12,7 @@ By Aperio Labs, with AI collaborators Astra · Fable · Sol · Opus · Gemini Ca
 | 6 | (1,5) · (5,1) | 2 of 5 |
 | 7 | (1,6) · (2,5) · (3,4) · (4,3) · (5,2) · (6,1) | 6 of 6 |
 
-The numbers with complete coverage are exactly the primes. The tree comes from two ways of moving a single trap in a growing string of signs.
+For sums of at least 2, the numbers with complete coverage are exactly the primes. Here each split is an ordered pair of positive integers. In the restricted family below, the tree comes from two ways of moving a single trap in a growing string of signs.
 
 ## Try it
 
@@ -24,7 +24,7 @@ python explore.py
 
 Start with `0`. Each birth inserts a pair `+` and `−` while preserving the order of the existing symbols. Every positive must immediately precede an older symbol. The numbers in `+1 0 −2 +2 −1` mark birth order and pairing. Here `−2` is trapped. It faces its mate and has a nonpositive neighbor on its left.
 
-In the restricted family of §7, split a gap by inserting `− +` together. To keep exactly one trap, split immediately before or after the current one. Either move makes the new negative the only trap. The two moves have different effects on the old negative.
+In §7, start with `+ 0 −` and work only between zero and the final negative. Split the gap by inserting `− +` together. This produces the opening example. Continue splitting open gaps by the same rule. To keep exactly one trap, split immediately before or after the current one. Either move makes the new negative the only trap. The two moves have different effects on the old negative.
 
 | Move from the opening example | Signs after erasing birth labels | Old defect | Route counts |
 |---|---|---|---|
@@ -35,6 +35,8 @@ In the restricted family of §7, split a gap by inserting `− +` together. To k
 Give the two walls, zero and the final negative, one route each. Each new negative links to both ends of the gap it split. Its mate links to the old right end. If the ends had *a* and *b* routes, the new negative has *a + b*. The next split therefore reads **(*a*, *a + b*)** or **(*a + b*, *b*)**. The script reconstructs these counts from the signs.
 
 These are the classical Calkin–Wilf moves. Across their entire tree, each positive coprime pair occurs once. A split (*k*, *n − k*) appears exactly when *k* and *n* are coprime. That explains the missing splits of 6. Reading the difference *a − b* gives every signed integer on the two outer branches. Alternating turns give the larger entries 1, 2, 3, 5, 8, …, each the sum of the two before, with successive ratios approaching (1 + √5)/2.
+
+A record is clean when each negative that has a right neighbor is followed by a younger symbol.
 
 **Two more questions use the full population.** With equal probability for every legal child, how many records do we see from the seed through the first defect, counting both? The mean is *e*. How does the chance of remaining clean compare with the chance of having come from a clean parent? For forward and backward conditional probabilities *a* and *b*, the reading 2√(*b*/*a*) tends to π (§6). The script shows both readings, with the counting conventions made explicit.
 
@@ -100,7 +102,7 @@ Pooled tag survival divided by 512/n, with one standard error across histories. 
 | 5.4 | A tag fades as *k*/*n* under U and with hazard (1+*h*)/(2*n*+3) under S | `exact.s_tag_hazard` | §5.4 |
 | 5.5 | Finite measurements under S | `simulate` | run it (above) |
 | 6 | e and π from cleanliness | `constants` | §6.1, §6.2 |
-| 7 | Addition recovered from signs: every coprime pair once, with weights 1/(*ab*) that sum to 1 | `sector` | §7 |
+| 7 | Addition recovered from signs: every coprime pair once, with weights 1/(*ab*) summing to 1 over the open gaps of any one record | `sector` | §7 |
 
 ## Words used in the code
 
