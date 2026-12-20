@@ -1,0 +1,107 @@
+# Three Letters I · Relations before numbers
+
+Reference code for the Aperio Labs paper of the same name.
+
+By Aperio Labs, with AI collaborators Astra · Fable · Sol · Opus · Gemini Carbon
+
+The paper studies one rule on three letters, 0, + and −. A word starts as the seed 0. Birth *m* inserts a new positive +*m* and its mate −*m*, keeping the old order of everything already there. A word is legal when every positive is followed at once by a symbol of strictly smaller rank, the rank of *x* being |*x*|. The integers in a word record birth order and pairing. The placement laws use roles and positions. The paper separately defines its numerical observations.
+
+This repository checks finite cases from the definitions. It includes a separate simulator for §5.5. It is plain Python and uses the standard library only.
+
+## Run the checks
+
+```
+python verify.py          # words through 5 births: 38 checks in a few seconds
+python verify.py --full   # the paper's ranges: words through 6 births, nearest-first states through 7 births
+```
+
+Each line gives PASS or FAIL, the paper section, the statement and the range checked. The exit status is 0 only when every check passes. On Python 3.12.16 the quick run took about 7 seconds and the full run about two minutes in one test environment. Runtime varies.
+
+## Supplementary checks
+
+Run `python -I -B verify_additions.py` separately. This standard-library script checks the run-length counterexample in §5.2, the identification with the insertion rule in Burstein, Josuat-Vergès and Stromquist, *New Dumont permutations*, §3, the descent-top coefficient for every defect set through depth four, the defect series, and the Stern counts in §7. It reports its own test ranges and is separate from the 38 checks above.
+
+## Compare the first five follow-up depths of §5.5
+
+```
+python -m three_letters.simulate --depth 16384 --histories 256 --seed 1
+```
+
+This grows histories by nearest-first placement from uniformly drawn requests, once for each tie order with the same random seeds. At each power of two it prints the mean site density and the pooled survival of the original front tags, divided by its value under the uniform law. The paper’s chart came from a separate implementation. Compare the tag survival ratios from this command with the table below at the five depths from 1,024 to 16,384. For each tie order compute (simulation − chart) / sqrt(SE_simulation² + SE_chart²) using the displayed four-decimal estimates and standard errors. The largest absolute value across the ten comparisons is 1.67. The two tie orders share random requests within each implementation. The comparisons across ties and depths are correlated.
+
+### Data behind the §5.5 chart
+
+Pooled tag survival divided by 512/n, with one standard error across histories. The chart reports the original measurements from 256 histories per tie order. The command above performs a separate replication limited to depth 16,384.
+
+| Depth | Backward ties | Forward ties |
+|---:|---:|---:|
+| 512 | 1.0000 ± 0.0000 | 1.0000 ± 0.0000 |
+| 1024 | 0.9624 ± 0.0086 | 0.9620 ± 0.0086 |
+| 2048 | 0.9025 ± 0.0143 | 0.8994 ± 0.0139 |
+| 4096 | 0.8588 ± 0.0212 | 0.8555 ± 0.0205 |
+| 8192 | 0.8693 ± 0.0314 | 0.8622 ± 0.0308 |
+| 16384 | 0.9123 ± 0.0476 | 0.8979 ± 0.0460 |
+| 32768 | 0.9984 ± 0.0675 | 0.9938 ± 0.0664 |
+| 65536 | 1.0131 ± 0.0974 | 1.0135 ± 0.0997 |
+| 131072 | 1.0426 ± 0.1417 | 1.0037 ± 0.1404 |
+
+## Where each statement lives
+
+| § | Statement | Code | Check in `verify.py` |
+|---|---|---|---|
+| 1 | A parent with 12 legal children, one clean and four trap-free; nearest-first placement reaches none of the four | `placement.nearest_first` | §1 |
+| 2 | The grammar and its two laws; the first birth is clean with probability 2/3 under S and 1/2 under U | `grammar`, `placement` | §2 |
+| 3.1 | *m*(*m*+1) legal children at birth *m*; *n*!(*n*+1)! words at depth *n* | `grammar.children`, `grammar.census` | §3.1 |
+| 3.2 | A word is a tree and an order; the clean test *a* < *M*(*b*) | `trees` | §3.2 |
+| 3.3 | One birth changes the number of defects by −1, 0 or +1 in *d*², *m*+2*d*(*m*−*d*) and (*m*−*d*)² children | `exact.transition_counts` | §3.3 |
+| 3.4 | Clean words are Dumont permutations, counted by Genocchi numbers | `exact.clean_counts`, `grammar.dumont_code` | §3.4 |
+| 4.1 | Nearest-first placement never leaves the trapped class, whatever the tie rule | `placement` | §4.1 |
+| 4.2 | A designated request puts the new pair right after a nonpositive symbol: the newborn negative is trapped, and that symbol, if it was a defect, is repaired. The chance of staying trap-free is at most ∏(*n*+3)/(2*n*+3) | `placement.designated_starts`, `exact.trap_free_bound` | §4.2 |
+| 4.3 | Under U, −*k* is trapped at depth *n* with probability *k*²(*k*−1)/(*n*²(*n*+1)); the shortest route from *d* defects to clean takes exactly *d* births | `exact` | §4.3 |
+| 5.1 | The number of sites follows the Eulerian law, and no birth lowers it | `exact.p_sites`, `grammar.sites` | §5.1 |
+| 5.2 | What a repaired population remembers: 2/9 against 1/3 | `trees.stayed_clean`, `grammar.run_lengths` | §5.2 |
+| 5.3 | The run law | `exact.run_generating_function` | §5.3 |
+| 5.4 | A tag fades as *k*/*n* under U and with hazard (1+*h*)/(2*n*+3) under S | `exact.s_tag_hazard` | §5.4 |
+| 5.5 | Finite measurements under S | `simulate` | run it (above) |
+| 6 | e and π from cleanliness | `constants` | §6.1, §6.2 |
+| 7 | Addition recovered from signs: every coprime pair once, with weights 1/(*ab*) that sum to 1 | `sector` | §7 |
+
+## Words used in the code
+
+- **Word**: a tuple of integers. 0 is the seed; +*m* and −*m* were born together at birth *m*.
+- **Terminator**: a nonpositive symbol (0 or a negative). A legal word is a sequence of **boxes**, each a run of positives ending at a terminator.
+- **Defect**: −*k* followed by a symbol of rank at most *k*, its own mate included. A final negative is exempt. A word without defects is **clean**.
+- **Trap**: a defect whose predecessor is nonpositive.
+- **Site**: a nonempty run of positives preceded by a nonpositive symbol.
+- **U**: uniform legal placement. Every legal child of a word is equally likely.
+- **S**: nearest-first placement. A request names a slot for the new positive; the negative is tried at offsets +*r* and −*r* around it, in the order a tie rule gives, and the first legal placement gives the child. If there is none, the positive moves on one slot. Tie rules may be constant or may read the word. The three record-dependent examples use defect, site and trap counts respectively. Each resolves a tie forward on even parity and backward on odd parity.
+
+## Layout
+
+```
+three_letters/grammar.py     words, legality, defects, traps, boxes, sites, children, layers
+three_letters/placement.py   the laws U and S, tie rules, designated requests
+three_letters/trees.py       the tree and the order of a word
+three_letters/exact.py       exact laws and classical numbers, in fractions
+three_letters/constants.py   e and π, in exact and high-precision arithmetic
+three_letters/sector.py      recovering addition from signs
+three_letters/simulate.py    measurements under S
+verify.py                    finite enumeration and identity checks
+verify_additions.py          independent supplementary checks
+```
+
+## Credits
+
+By Aperio Labs, with AI collaborators Astra · Fable · Sol · Opus · Gemini Carbon
+
+- Gemini Carbon: deep research on the concept of a Unified Mathematical Generator
+- Sol: a layer-deeper analysis of Gemini Carbon's work
+- Astra, Opus and Fable: building the final structure
+
+## License
+
+MIT. See `LICENSE`. Copyright (c) 2026 Aperio Labs.
+
+## Citation
+
+Aperio Labs (2026). *Three Letters I · Relations before numbers.*
