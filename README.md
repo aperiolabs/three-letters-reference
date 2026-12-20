@@ -4,9 +4,45 @@ Reference code for the Aperio Labs paper of the same name.
 
 By Aperio Labs, with AI collaborators Astra · Fable · Sol · Opus · Gemini Carbon
 
-The paper studies one rule on three letters, 0, + and −. A word starts as the seed 0. Birth *m* inserts a new positive +*m* and its mate −*m*, keeping the old order of everything already there. A word is legal when every positive is followed at once by a symbol of strictly smaller rank, the rank of *x* being |*x*|. The integers in a word record birth order and pairing. The placement laws use roles and positions. The paper separately defines its numerical observations.
+**Why do all four ordered positive splits of 5 appear, but only two of the five splits of 6?**
 
-This repository checks finite cases from the definitions. It includes a separate simulator for §5.5. It is plain Python and uses the standard library only.
+| Sum | Pairs found in the tree | Coverage |
+|---|---|---|
+| 5 | (1,4) · (2,3) · (3,2) · (4,1) | 4 of 4 |
+| 6 | (1,5) · (5,1) | 2 of 5 |
+| 7 | (1,6) · (2,5) · (3,4) · (4,3) · (5,2) · (6,1) | 6 of 6 |
+
+The numbers with complete coverage are exactly the primes. The tree comes from two ways of moving a single trap in a growing string of signs.
+
+## Try it
+
+From the repository root, with Python 3 and the standard library, run
+
+```sh
+python explore.py
+```
+
+Start with `0`. Each birth inserts a pair `+` and `−` while preserving the order of the existing symbols. Every positive must immediately precede an older symbol. The numbers in `+1 0 −2 +2 −1` mark birth order and pairing. Here `−2` is trapped. It faces its mate and has a nonpositive neighbor on its left.
+
+In the restricted family of §7, split a gap by inserting `− +` together. To keep exactly one trap, split immediately before or after the current one. Either move makes the new negative the only trap. The two moves have different effects on the old negative.
+
+| Move from the opening example | Signs after erasing birth labels | Old defect | Route counts |
+|---|---|---|---|
+| Parent | `+ 0 − + −` | Trapped | (1,1) |
+| Left, start 3 | `+ 0 − + − + −` | Remains, now untrapped | (1,2) |
+| Right, start 4 | `+ 0 − − + + −` | Repaired | (2,1) |
+
+Give the two walls, zero and the final negative, one route each. Each new negative links to both ends of the gap it split. Its mate links to the old right end. If the ends had *a* and *b* routes, the new negative has *a + b*. The next split therefore reads **(*a*, *a + b*)** or **(*a + b*, *b*)**. The script reconstructs these counts from the signs.
+
+These are the classical Calkin–Wilf moves. Across their entire tree, each positive coprime pair occurs once. A split (*k*, *n − k*) appears exactly when *k* and *n* are coprime. That explains the missing splits of 6. Reading the difference *a − b* gives every signed integer on the two outer branches. Alternating turns give the larger entries 1, 2, 3, 5, 8, …, each the sum of the two before, with successive ratios approaching (1 + √5)/2.
+
+**Two more questions use the full population.** With equal probability for every legal child, how many records do we see from the seed through the first defect, counting both? The mean is *e*. How does the chance of remaining clean compare with the chance of having come from a clean parent? For forward and backward conditional probabilities *a* and *b*, the reading 2√(*b*/*a*) tends to π (§6). The script shows both readings, with the counting conventions made explicit.
+
+## Check the argument
+
+Run `python check_one_trap.py` to test the link between §§1 and 7. It enumerates all restricted schedules through eight splits, compares the two moves with nearest-first placement, and checks the route counts on all paths through depth 12. These are finite checks. The paper gives the general argument.
+
+For the paper’s main comparison of nearest-first and uniform placement, use the original checks below. The §5.5 simulation is separate.
 
 ## Run the checks
 
@@ -86,6 +122,8 @@ three_letters/exact.py       exact laws and classical numbers, in fractions
 three_letters/constants.py   e and π, in exact and high-precision arithmetic
 three_letters/sector.py      recovering addition from signs
 three_letters/simulate.py    measurements under S
+explore.py                   first walk through the arithmetic and growth readings
+check_one_trap.py            one-trap schedules, paths and nearest-first moves
 verify.py                    finite enumeration and identity checks
 verify_additions.py          independent supplementary checks
 ```
